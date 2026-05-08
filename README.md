@@ -27,13 +27,22 @@ A [Domoticz](https://www.domoticz.com/) plugin for monitoring SMA solar inverter
 
 ## Installation
 
-> **Note:** On recent Raspberry Pi OS versions (2023.10+), you may encounter an `externally-managed-environment` error. See [this guide](https://www.jeffgeerling.com/blog/2023/how-solve-error-externally-managed-environment-when-installing-pip3) for solutions.
+> **Note:** On recent Raspberry Pi OS versions (2023.10+), you may encounter an `externally-managed-environment` error. Therefore we you need some additional setup. Like adding `EnvironmentFile=/etc/domoticz/domoticz.env` entry in the `domoticz.service` file and add line to `domoticz.env`.
 
 ```bash
-cd ~/domoticz/plugins
-git clone https://github.com/derenback/Domoticz-SMA-Inverter.git
-sudo pip3 install -U pymodbusTCP
-sudo systemctl restart domoticz
+sudo echo 'PYTHONPATH="/opt/domoticz-env/lib/python3.12/site-packages:$PYTHONPATH"' >> /etc/domoticz/domoticz.env
+sudo apt update && sudo apt install python3 python3-pip python3-venv
+sudo mkdir /opt/domoticz-env
+sudo chown domoticz:domoticz /opt/domoticz-env
+sudo -u domoticz -H python3 -m venv /opt/domoticz-env
+```
+Further install instructions:
+
+```bash
+cd /srv/domoticz/plugins
+sudo -u domoticz git clone https://github.com/FvdLaar/Domoticz-SMA-Inverter.git
+sudo -u domoticz -H /opt/domoticz-env/bin/pip install --no-cache-dir pymodbusTCP
+sudo systemctl start domoticz
 ```
 
 > **Important:** Enable **"Accept new Hardware Devices"** in Domoticz settings before adding the hardware.
